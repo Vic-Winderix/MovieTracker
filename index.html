@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieTracker</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <h1 class="logo"><img src="logo.png" alt="Logo" class="logo-img">MovieTracker</h1>
+            <div class="media-toggle">
+                <button class="media-toggle-btn active" data-mode="movie">Movies</button>
+                <button class="media-toggle-btn" data-mode="series">Series</button>
+            </div>
+            <div class="search-container">
+                <input type="text" id="search-input" placeholder="Search for movies..." autocomplete="off">
+                <div id="search-results-dropdown" class="search-dropdown hidden"></div>
+            </div>
+        </div>
+        <nav>
+            <button class="nav-btn active" data-view="discover">Discover</button>
+            <button class="nav-btn" data-view="watched">Watched</button>
+            <button class="nav-btn" data-view="lists">My Lists</button>
+            <button class="nav-btn nav-btn-series-only hidden" data-view="completed">Completed</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Movie Discover View -->
+        <section id="view-discover" class="view active">
+            <h2>Trending Movies</h2>
+            <div id="trending-grid" class="movie-grid"></div>
+        </section>
+
+        <!-- Movie Watched View -->
+        <section id="view-watched" class="view">
+            <h2>Watched Movies</h2>
+            <div class="filter-bar">
+                <select id="watched-sort">
+                    <option value="date-desc">Recently Watched</option>
+                    <option value="rating-desc">Highest Rated</option>
+                    <option value="rating-asc">Lowest Rated</option>
+                    <option value="title-asc">Title A-Z</option>
+                </select>
+            </div>
+            <div id="watched-grid" class="movie-grid"></div>
+            <p id="watched-empty" class="empty-state hidden">No watched movies yet. Search for a movie and mark it as seen!</p>
+        </section>
+
+        <!-- Movie Lists View -->
+        <section id="view-lists" class="view">
+            <div class="lists-header">
+                <h2>My Lists</h2>
+                <button id="create-list-btn" class="btn-primary">+ New List</button>
+            </div>
+            <div id="lists-container"></div>
+            <p id="lists-empty" class="empty-state hidden">No lists yet. Create one to start organizing your movies!</p>
+        </section>
+
+        <!-- Series Discover View -->
+        <section id="view-series-discover" class="view">
+            <h2>Trending Series</h2>
+            <div id="series-trending-grid" class="movie-grid"></div>
+        </section>
+
+        <!-- Series Watched View -->
+        <section id="view-series-watched" class="view">
+            <h2>Tracked Series</h2>
+            <div class="filter-bar">
+                <select id="series-watched-sort">
+                    <option value="date-desc">Recently Updated</option>
+                    <option value="rating-desc">Highest Rated</option>
+                    <option value="rating-asc">Lowest Rated</option>
+                    <option value="title-asc">Title A-Z</option>
+                    <option value="status">By Status</option>
+                </select>
+            </div>
+            <div id="series-watched-grid" class="movie-grid"></div>
+            <p id="series-watched-empty" class="empty-state hidden">No tracked series yet. Search for a series and start tracking!</p>
+        </section>
+
+        <!-- Series Lists View -->
+        <section id="view-series-lists" class="view">
+            <div class="lists-header">
+                <h2>My Series Lists</h2>
+                <button id="create-series-list-btn" class="btn-primary">+ New List</button>
+            </div>
+            <div id="series-lists-container"></div>
+            <p id="series-lists-empty" class="empty-state hidden">No series lists yet. Create one to start organizing!</p>
+        </section>
+
+        <!-- Series Completed View -->
+        <section id="view-series-completed" class="view">
+            <h2>Completed Series</h2>
+            <div class="filter-bar">
+                <select id="series-completed-sort">
+                    <option value="date-desc">Recently Completed</option>
+                    <option value="rating-desc">Highest Rated</option>
+                    <option value="rating-asc">Lowest Rated</option>
+                    <option value="title-asc">Title A-Z</option>
+                </select>
+            </div>
+            <div id="series-completed-grid" class="movie-grid"></div>
+            <p id="series-completed-empty" class="empty-state hidden">No completed series yet. Finish a series and mark it as completed!</p>
+        </section>
+    </main>
+
+    <!-- Movie Detail Modal -->
+    <div id="movie-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div class="modal-body">
+                <div class="modal-backdrop-container">
+                    <img id="modal-backdrop" src="" alt="">
+                    <div class="modal-backdrop-gradient"></div>
+                </div>
+                <div class="modal-info">
+                    <div class="modal-poster-row">
+                        <img id="modal-poster" src="" alt="">
+                        <div class="modal-details">
+                            <h2 id="modal-title"></h2>
+                            <p id="modal-meta" class="modal-meta"></p>
+                            <div id="modal-tmdb-rating" class="tmdb-rating"></div>
+                        </div>
+                    </div>
+                    <p id="modal-overview" class="modal-overview"></p>
+                    <div class="modal-actions">
+                        <div class="rating-container">
+                            <span class="action-label">Your Rating</span>
+                            <div id="modal-rating" class="star-rating">
+                                <span class="star" data-value="1">&#9733;</span>
+                                <span class="star" data-value="2">&#9733;</span>
+                                <span class="star" data-value="3">&#9733;</span>
+                                <span class="star" data-value="4">&#9733;</span>
+                                <span class="star" data-value="5">&#9733;</span>
+                            </div>
+                        </div>
+                        <button id="modal-watched-btn" class="btn-action">
+                            <span class="icon">&#128065;</span> Mark as Watched
+                        </button>
+                        <div class="list-add-container">
+                            <button id="modal-add-to-list-btn" class="btn-action">
+                                <span class="icon">&#128203;</span> Add to List
+                            </button>
+                            <div id="list-picker" class="list-picker hidden">
+                                <div id="list-picker-items"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create List Modal -->
+    <div id="create-list-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-small">
+            <button class="modal-close">&times;</button>
+            <h2>Create New List</h2>
+            <form id="create-list-form">
+                <input type="text" id="new-list-name" placeholder="List name..." required>
+                <textarea id="new-list-desc" placeholder="Description (optional)"></textarea>
+                <button type="submit" class="btn-primary">Create List</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Series Detail Modal -->
+    <div id="series-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div class="modal-body">
+                <div class="modal-backdrop-container">
+                    <img id="series-modal-backdrop" src="" alt="">
+                    <div class="modal-backdrop-gradient"></div>
+                </div>
+                <div class="modal-info">
+                    <div class="modal-poster-row">
+                        <img id="series-modal-poster" src="" alt="">
+                        <div class="modal-details">
+                            <h2 id="series-modal-title"></h2>
+                            <p id="series-modal-meta" class="modal-meta"></p>
+                            <div id="series-modal-tmdb-rating" class="tmdb-rating"></div>
+                        </div>
+                    </div>
+                    <p id="series-modal-overview" class="modal-overview"></p>
+                    <div id="series-modal-seasons-info" class="series-seasons-info"></div>
+                    <div id="series-modal-progress" class="modal-progress hidden">
+                        <div class="modal-progress-bar">
+                            <div id="series-modal-progress-fill" class="modal-progress-fill"></div>
+                        </div>
+                        <span id="series-modal-progress-text" class="modal-progress-text"></span>
+                    </div>
+                    <div class="series-progress hidden" id="series-progress-section">
+                        <span class="action-label">Your Progress</span>
+                        <div class="progress-controls">
+                            <div class="progress-field">
+                                <label for="series-status">Status</label>
+                                <select id="series-status">
+                                    <option value="watching">Watching</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="plan-to-watch">Plan to Watch</option>
+                                    <option value="on-hold">On Hold</option>
+                                    <option value="dropped">Dropped</option>
+                                </select>
+                            </div>
+                            <div class="progress-field">
+                                <label for="series-season">Season</label>
+                                <input type="number" id="series-season" min="1" value="1">
+                            </div>
+                            <div class="progress-field">
+                                <label for="series-episode">Episode</label>
+                                <input type="number" id="series-episode" min="1" value="1">
+                            </div>
+                            <button type="button" id="series-save-progress-btn" class="btn-primary btn-save-progress">Save Progress</button>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="series-modal-tracked-btn" class="btn-action">
+                            <span class="icon">&#128065;</span> Add to Tracking
+                        </button>
+                        <div class="list-add-container">
+                            <button id="series-modal-add-to-list-btn" class="btn-action">
+                                <span class="icon">&#128203;</span> Add to List
+                            </button>
+                            <div id="series-list-picker" class="list-picker hidden">
+                                <div id="series-list-picker-items"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="series-season-ratings-section" class="season-ratings-section hidden">
+                        <div class="season-ratings-header">
+                            <span class="action-label">Season Ratings</span>
+                            <span id="series-avg-rating-display" class="avg-rating-display"></span>
+                        </div>
+                        <div id="series-season-ratings-list" class="season-ratings-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Series List Modal -->
+    <div id="create-series-list-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-small">
+            <button class="modal-close">&times;</button>
+            <h2>Create New Series List</h2>
+            <form id="create-series-list-form">
+                <input type="text" id="new-series-list-name" placeholder="List name..." required>
+                <textarea id="new-series-list-desc" placeholder="Description (optional)"></textarea>
+                <button type="submit" class="btn-primary">Create List</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
